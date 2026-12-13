@@ -1,0 +1,82 @@
+# Architecture
+
+## Goal
+
+Turn a "bloated" reaction-video shortlink into the URL you can actually watch, and keep a local
+record of everything that was parsed along the way.
+
+The hard part is not the video host: it is the safelink farms in front of it. Each farm is a chain
+of gates, countdowns and rotating hosts that exists to show ads. The chain is walked by code; the
+knowledge of *how* to walk it lives in `AGENTS.md` and is updated by the agent every time something
+new is learned.
+
+```
+shortlink ──▶ farm gate(s) ──▶ second-stage shortlink ──▶ video post ──▶ player embed ──▶ video
+   │              │                    │                       │
+   └──────────────┴────────────────────┴───────────────────────┴──▶ runs/<code>/
+```
+
+## Components
+
+| component | responsibility |
+|---|---|
+| `tools/fast-chain.py` | linksflys farm: detects the current gate host from the stage 302, replays the form, polls the server-side dwell, follows hops, fetches the destination with the literal `?v=%` |
+| `tools/rinku.py` | rinku/sflink farm: CloakBrowser, Cloudflare Turnstile, article gates (`sf-frm2` → `sf-frm2-t`), hop redirector |
+| `tools/unlock-gojo2.py` | gojo2 posts: GET the destination, POST the site password to `wp-login.php?action=postpass`, save `unlocked.html` + `cookies-unlocked.txt`, extract iframe/video/HLS URLs into `players.json` |
+| `tools/make-log.py` | scan every run folder, normalise it into `runs/index.json`, render `log.html` from the template |
+| `tools/log-template.html` | self-contained UI: groups, cards, sticky player, collapsible jars, localStorage state |
+| `AGENTS.md` | the playbook: farms, quirks, fixes, run logs. The "weights" of this project. |
+
+## Run artifacts
+
+Every folder under `runs/` is one resolved link. Files are added incrementally; the log tolerates
+missing ones.
+
+| file | written by | content |
+|---|---|---|
+| `destination-url.txt` | resolver | the unlocked destination (`https://gojo2.xyz/<post>/<slug>/?v=%`) |
+| `cookies.txt` | resolver | Netscape jar of the shortlink chain |
+| `cookie-header.txt` | resolver | same jar as a one-line `Cookie:` header |
+| `fast-chain.log` | linksflys runner | timings, gate host, hop URLs, hotlink/password result |
+| `destination.html` | linksflys runner | the destination page as fetched |
+| `unlocked.html` | `unlock-gojo2.py` | the post after the password was accepted |
+| `cookies-unlocked.txt` | `unlock-gojo2.py` | full jar including `wp-postpass_*` |
+| `players.json` | `unlock-gojo2.py` | iframes, `<mux-player>`, `<video>` sources, HLS URLs |
+
+## The log pipeline
+
+```
+runs/**/destination-url.txt ─┐
+runs/**/cookies*.txt        ─┤
+runs/**/players.json        ─┼─▶ make-log.py ─▶ runs/index.json ─▶ log.html
+runs/**/manifest.json       ─┤
+runs/**/media.json          ─┘
+```
+
+`make-log.py` derives, per entry: farm (from cookie domains), shortlink (rebuilt from the folder
+code), series and episode (from the destination slug / page title), title, gate host and duration
+(from `fast-chain.log`), players and cookie jars. Duplicate destinations are merged, newest wins.
+
+`log.html` is **generated and gitignored**. It embeds cookies and signed player URLs, so it must
+never be committed. Per-user state (watched, notes) is not in the file: the page keeps it in
+`localStorage` and can export/import it as JSON.
+
+## The self-improving loop
+
+1. The agent resolves a link with the existing tools.
+2. Whatever was surprising (a rotated gate host, a new decoy, a faster wait) is written into
+   `AGENTS.md` with the evidence.
+3. If the surprise is repeatable, the resolver is patched so the next run does not need the extra
+   step.
+4. The run artifacts stay in `runs/`; the log shows the result.
+
+Nothing in `runs/` is required to reproduce the *method*: the playbook plus the tools are the
+reproducible part, the resolved links are personal output.
+
+## Adding a farm
+
+1. Probe it and write down every hop in `AGENTS.md`.
+2. Implement the walker in `tools/<farm>.py` following the artifact contract above (at minimum
+   `destination-url.txt` + `cookies.txt`).
+3. `make-log.py` picks the folder up automatically; extend `farm_of()` if the farm has its own
+   shortlink host.

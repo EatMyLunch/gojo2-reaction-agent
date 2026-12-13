@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction Link Log</title>
+<style>
+  :root{
+    --bg:#0a0b10; --card:#151824; --card2:#1b1f2e; --line:#2a2f42;
+    --txt:#e8eaf2; --dim:#98a0b8; --red:#e0454b; --gold:#e6b450; --green:#4ec98a; --blue:#6aa8ff;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:
+      radial-gradient(1100px 500px at 15% -10%, #2a1220 0%, transparent 60%),
+      radial-gradient(900px 500px at 90% -20%, #1a1a33 0%, transparent 55%),
+      var(--bg);
+    color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:60px}
+  a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+  header.top{padding:34px clamp(16px,4vw,56px) 8px}
+  h1{margin:0;font-size:clamp(26px,4vw,42px);letter-spacing:-.5px;font-weight:800}
+  h1 span{background:linear-gradient(90deg,var(--red),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--dim);margin:6px 0 14px;max-width:90ch}
+  .sub code{color:var(--gold);background:#ffffff0d;padding:1px 6px;border-radius:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);
+    color:var(--txt);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:#445;background:var(--card2)}
+  .chip.on{border-color:var(--red);background:#2a1418}
+  .chip code{color:var(--gold)}
+  main{padding:14px clamp(16px,4vw,56px)}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 20px}
+  #search{flex:1 1 260px;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:12px;
+    color:var(--txt);padding:10px 14px;font-size:14px;outline:none}
+  #search:focus{border-color:var(--red)}
+  select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:13px}
+  .count{color:var(--dim);font-size:13px}
+  .group{margin:0 0 26px}
+  .group h2{font-size:15px;text-transform:uppercase;letter-spacing:1.2px;color:var(--gold);
+    margin:0 0 10px;display:flex;align-items:center;gap:10px}
+  .group h2 .n{color:var(--dim);font-size:12px;letter-spacing:0;text-transform:none}
+  .group h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+  .card{background:linear-gradient(180deg,var(--card),#121522);border:1px solid var(--line);border-radius:16px;
+    padding:15px 16px 10px;display:flex;flex-direction:column;gap:11px;transition:.18s;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(var(--red),var(--gold));opacity:.75}
+  .card:hover{border-color:#3a3f58;transform:translateY(-1px)}
+  .card.watched{opacity:.55}
+  .card-head{display:flex;gap:12px;align-items:flex-start}
+  .epnum{flex:none;min-width:46px;height:46px;padding:0 8px;border-radius:12px;display:grid;place-items:center;
+    font-weight:800;font-size:15px;background:#ffffff08;border:1px solid var(--line);color:var(--gold)}
+  .card h3{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.2px;line-height:1.3;word-break:break-word}
+  .meta{margin:3px 0 0;color:var(--dim);font-size:12.5px;word-break:break-all}
+  .meta b{color:#c6cbe0;font-weight:600}
+  .watched{margin-left:auto;flex:none;display:flex;align-items:center;gap:5px;color:var(--dim);font-size:12px;cursor:pointer;user-select:none}
+  .watched input{accent-color:var(--green);cursor:pointer}
+  .actions{display:flex;flex-wrap:wrap;gap:8px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:10px;
+    padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+  .btn:hover{border-color:#4a5070;background:#232838;text-decoration:none}
+  .btn.primary{background:linear-gradient(135deg,#b3313a,#e0454b);border-color:#e0454b}
+  .btn.primary:hover{filter:brightness(1.12)}
+  .btn.alt{background:linear-gradient(135deg,#8a6a1e,#c99a2e);border-color:#c99a2e;color:#120e04}
+  .btn.alt:hover{filter:brightness(1.1)}
+  details.more{border-top:1px dashed var(--line);padding-top:8px}
+  details.more summary{cursor:pointer;color:var(--dim);font-size:13px;font-weight:600;list-style:none;
+    display:flex;align-items:center;gap:6px;padding:4px 0}
+  details.more summary::-webkit-details-marker{display:none}
+  details.more summary::before{content:"▸";transition:.15s;display:inline-block}
+  details.more[open] summary::before{transform:rotate(90deg)}
+  details.more summary:hover{color:var(--txt)}
+  .jar{margin:6px 0 12px}
+  .jar h4{margin:8px 0 4px;font-size:11.5px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .mini{font-size:11px;color:var(--dim);font-weight:500;text-transform:none;letter-spacing:0}
+  .copy{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);
+    background:#ffffff08;color:var(--dim);cursor:pointer}
+  .copy:hover{color:var(--txt);border-color:#4a5070}
+  pre{margin:0;padding:10px 12px;background:#0a0c14;border:1px solid var(--line);border-radius:10px;
+    font-size:11.5px;line-height:1.55;overflow:auto;max-height:230px;white-space:pre-wrap;word-break:break-all;color:#c9d1e8}
+  textarea.note{width:100%;min-height:52px;resize:vertical;background:#0a0c14;border:1px solid var(--line);
+    border-radius:10px;color:var(--txt);padding:8px 10px;font:12.5px/1.45 inherit;outline:none}
+  textarea.note:focus{border-color:var(--gold)}
+  .player{position:sticky;top:0;z-index:50;background:#0a0b10e8;backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);padding:10px clamp(16px,4vw,56px)}
+  .player[hidden]{display:none}
+  .player-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .player-bar strong{font-size:14px}
+  .player-bar .spacer{flex:1}
+  .player-bar .btn{padding:5px 10px;font-size:12px}
+  .ratio{max-width:960px;margin:0 auto;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  .ratio iframe{width:100%;height:100%;border:0;display:block}
+  .empty{color:var(--dim);padding:30px 4px}
+  footer{color:#5b6178;font-size:12px;text-align:center;padding:34px 16px 10px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#1d2333;border:1px solid #3a4160;
+    color:var(--txt);padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:99}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .farm{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:1px 7px;border-radius:999px;
+    border:1px solid var(--line);color:var(--dim)}
+  .farm.linksflys{color:#ff9a9e;border-color:#5a2b2e;background:#2a1418}
+  .farm.rinku{color:#c6a4ff;border-color:#3d2f5c;background:#1d1730}
+  .farm.srnky{color:#7fd7ff;border-color:#244a5c;background:#0f2630}
+  .farm.other{color:#9fe0b0;border-color:#2b4a35;background:#12251a}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}.epnum{min-width:40px;height:40px;font-size:13.5px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Reaction <span>Link Log</span></h1>
+  <p class="sub"><strong id="stat"></strong> · local log generated from <code>runs/</code> · this file is gitignored, your state lives in <code>localStorage</code></p>
+  <div class="chips">
+    <button class="chip" id="expandAll">expand all</button>
+    <button class="chip" id="copyDests">copy all destinations</button>
+    <button class="chip" id="exportState">export state</button>
+    <button class="chip" id="importState">import state</button>
+    <button class="chip" id="resetWatched">reset watched</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </div>
+</header>
+
+<aside id="player" class="player" hidden>
+  <div class="player-bar">
+    <strong id="nowPlaying">Now playing</strong>
+    <span class="spacer"></span>
+    <button class="btn" id="prev">◀ prev</button>
+    <button class="btn" id="next">next ▶</button>
+    <a class="btn" id="openTab" href="#" target="_blank" rel="noreferrer">open ↗</a>
+    <button class="btn" id="closePlayer">✕ close</button>
+  </div>
+  <div class="ratio"><iframe id="frame" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe></div>
+</aside>
+
+<main>
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Filter… (title, series, code, post id, destination)" autocomplete="off">
+    <select id="farmFilter">
+      <option value="all">all farms</option>
+      <option value="linksflys">linksflys</option>
+      <option value="rinku">rinku</option>
+      <option value="srnky">srnky</option>
+      <option value="other">other</option>
+    </select>
+    <label class="watched"><input type="checkbox" id="hideWatched"> hide watched</label>
+    <span class="count" id="count"></span>
+  </div>
+  <div id="groups"></div>
+  <p id="empty" class="empty" hidden>Nothing matches that filter.</p>
+</main>
+
+<footer>Reaction Link Log · generated <span id="genAt"></span> · state (watched, notes) is stored in this browser only.</footer>
+<div class="toast" id="toast"></div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById('data').textContent);
+  const EPS = DATA.entries;
+  const $ = (s, el = document) => el.querySelector(s);
+  const groupsEl = $('#groups');
+  const player = $('#player');
+  const frame = $('#frame');
+  const nowPlaying = $('#nowPlaying');
+  const openTab = $('#openTab');
+  const toast = $('#toast');
+  const search = $('#search');
+  const farmFilter = $('#farmFilter');
+  const hideWatched = $('#hideWatched');
+  let current = null;
+  let toastTimer = 0;
+  let allOpen = false;
+
+  // ---------------------------------------------------------------- storage
+  const store = {
+    get(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ }
+    },
+  };
+  const watched = store.get('rl-watched', {});
+  const notes = store.get('rl-notes', {});
+
+  function saveWatched() { store.set('rl-watched', watched); }
+  function saveNotes() { store.set('rl-notes', notes); }
+
+  // ----------------------------------------------------------------- utils
+  const pad = n => String(n).padStart(2, '0');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1500);
+  }
+
+  async function copy(text, label) {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    say((label || 'Copied') + ' ✓');
+  }
+
+  // order for prev/next: same order the groups are rendered in
+  const order = EPS.slice().sort((a, b) =>
+    (a.series || '~').localeCompare(b.series || '~') || (a.episode || 0) - (b.episode || 0) ||
+    (a.resolved_at || '').localeCompare(b.resolved_at || ''));
+
+  function play(ep, kind) {
+    const src = kind === 'rumble' ? ep.players.rumble : kind === 'other' ? (ep.players.other || [])[0] : ep.players.abyss;
+    if (!src) return;
+    current = ep;
+    frame.src = src;
+    nowPlaying.textContent = `${ep.title} · ${kind === 'rumble' ? 'Rumble' : kind === 'other' ? 'Alt player' : 'Abyss embed'}`;
+    openTab.href = src;
+    player.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function step(delta) {
+    if (!current) return;
+    const i = order.indexOf(current);
+    const next = order[i + delta];
+    if (!next) return;
+    play(next, next.players.rumble && !next.players.abyss ? 'rumble' : 'abyss');
+  }
+
+  // ----------------------------------------------------------------- cards
+  function card(ep) {
+    const el = document.createElement('article');
+    el.className = 'card' + (watched[ep.id] ? ' watched' : '');
+    el.dataset.id = ep.id;
+    const badge = ep.episode ? `EP ${pad(ep.episode)}` : (ep.kind === 'movie' ? 'MOV' : 'LINK');
+    const alt = ep.players.rumble ? '<button class="btn alt" data-play="rumble">Rumble</button>'
+      : (ep.players.other || []).length ? '<button class="btn alt" data-play="other">Alt player</button>' : '';
+    const playBtn = ep.players.abyss ? '<button class="btn primary" data-play="abyss">▶ Play</button>' : '';
+    const gojoLink = ep.dest ? `<a class="btn" href="${esc(ep.dest)}" target="_blank" rel="noreferrer">gojo2 ↗</a>` : '';
+    const shortLink = ep.shortlink ? `<a class="btn" href="${esc(ep.shortlink)}" target="_blank" rel="noreferrer">shortlink ↗</a>` : '';
+    el.innerHTML = `
+      <div class="card-head">
+        <span class="epnum">${badge}</span>
+        <div style="min-width:0">
+          <h3>${esc(ep.title)}</h3>
+          <p class="meta">
+            <span class="farm ${esc(ep.farm)}">${esc(ep.farm)}</span>
+            ${ep.post ? ` · post <b>${esc(ep.post)}</b>` : ''}
+            ${ep.gate ? ` · gate ${esc(ep.gate)}` : ''}
+            ${ep.seconds ? ` · ${Number(ep.seconds).toFixed(1)}s` : ''}
+            <br>${ep.shortlink ? esc(ep.shortlink) : esc(ep.code)} · ${esc(ep.resolved_at || '')}
+          </p>
+        </div>
+        <label class="watched"><input type="checkbox" ${watched[ep.id] ? 'checked' : ''}> watched</label>
+      </div>
+      ${ep.dest || playBtn || alt ? `<div class="actions">${playBtn}${alt}${gojoLink}${shortLink}</div>` : ''}
+      <details class="more" data-id="${esc(ep.id)}">
+        <summary>Cookies, links &amp; notes <span class="mini">· ${ep.unlocked ? '2 jars' : '1 jar'}</span></summary>
+        <div class="jar">
+          <h3>Destination <button class="copy" data-copy="${esc(ep.dest)}">copy</button></h3>
+          <pre>${esc(ep.dest)}</pre>
+        </div>
+        <div class="jar">
+          <h3>Unlocked session jar <span class="mini">(includes wp-postpass)</span>
+            <button class="copy" data-copy="${esc(ep.unlocked)}">copy jar</button>
+            <button class="copy" data-copy="${esc(ep.unlocked_header)}">copy header</button></h3>
+          <pre>${esc(ep.unlocked || '(none)')}</pre>
+        </div>
+        <div class="jar">
+          <h3>Chain jar <span class="mini">(shortlink session)</span>
+            <button class="copy" data-copy="${esc(ep.chain)}">copy jar</button>
+            <button class="copy" data-copy="${esc(ep.chain_header)}">copy header</button></h3>
+          <pre>${esc(ep.chain || '(none)')}</pre>
+        </div>
+        ${playersBlock(ep)}
+        <div class="jar">
+          <h4>Note <span class="mini">saved in this browser</span></h4>
+          <textarea class="note" data-id="${esc(ep.id)}" placeholder="e.g. watched on TV, password wrong, re-check later…">${esc(notes[ep.id] || '')}</textarea>
+        </div>
+      </details>`;
+    el.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => play(ep, b.dataset.play)));
+    el.querySelector('.watched input').addEventListener('change', e => {
+      const on = e.currentTarget.checked;
+      if (on) watched[ep.id] = 1; else delete watched[ep.id];
+      saveWatched();
+      el.classList.toggle('watched', on);
+      if (hideWatched.checked) render();
+    });
+    el.querySelector('textarea.note').addEventListener('input', e => {
+      const v = e.currentTarget.value;
+      if (v.trim()) notes[ep.id] = v; else delete notes[ep.id];
+      saveNotes();
+    });
+    return el;
+  }
+
+  function playersBlock(ep) {
+    const lines = [];
+    if (ep.players.abyss) lines.push('abyssplayer: ' + ep.players.abyss);
+    if (ep.players.rumble) lines.push('rumble:      ' + ep.players.rumble);
+    (ep.players.other || []).forEach(u => lines.push('other:       ' + u));
+    if (ep.players.mp4) lines.push('direct mp4:  ' + ep.players.mp4 + '\n             (hotlink-checked: needs Referer: https://abyssplayer.com/)');
+    if (!lines.length) return '';
+    return `<div class="jar"><h4>Player embeds <button class="copy" data-copy="${esc(lines.join('\n'))}">copy all</button></h4>
+      <pre>${esc(lines.join('\n'))}</pre></div>`;
+  }
+
+  // ---------------------------------------------------------------- render
+  function render() {
+    const q = search.value.trim().toLowerCase();
+    const farm = farmFilter.value;
+    const hide = hideWatched.checked;
+    const shown = EPS.filter(e => {
+      if (farm !== 'all' && e.farm !== farm) return false;
+      if (hide && watched[e.id]) return false;
+      if (!q) return true;
+      return [e.title, e.series, e.code, e.post, e.dest, e.shortlink, e.gate].join(' ').toLowerCase().includes(q);
+    });
+    const grouped = new Map();
+    shown.forEach(e => {
+      const g = e.series || 'Unsorted';
+      if (!grouped.has(g)) grouped.set(g, []);
+      grouped.get(g).push(e);
+    });
+    const frag = document.createDocumentFragment();
+    [...grouped.entries()].sort((a, b) => (a[0] === 'Unsorted') - (b[0] === 'Unsorted') || a[0].localeCompare(b[0]))
+      .forEach(([name, list]) => {
+        list.sort((a, b) => (a.episode || 0) - (b.episode || 0) || (a.resolved_at || '').localeCompare(b.resolved_at || ''));
+        const sec = document.createElement('section');
+        sec.className = 'group';
+        const h = document.createElement('h2');
+        h.innerHTML = `${esc(name)} <span class="n">${list.length} link${list.length === 1 ? '' : 's'}</span>`;
+        sec.appendChild(h);
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+        list.forEach(e => grid.appendChild(card(e)));
+        sec.appendChild(grid);
+        frag.appendChild(sec);
+      });
+    groupsEl.replaceChildren(frag);
+    $('#empty').hidden = shown.length > 0;
+    $('#count').textContent = `${shown.length} / ${EPS.length} links`;
+    document.querySelectorAll('details.more').forEach(d => { d.open = allOpen; });
+  }
+
+  // ------------------------------------------------------------------ init
+  $('#stat').textContent = `${EPS.length} links · ${new Set(EPS.map(e => e.series).filter(Boolean)).size} series`;
+  $('#genAt').textContent = DATA.generated_at || '';
+  render();
+
+  search.addEventListener('input', render);
+  farmFilter.addEventListener('change', render);
+  hideWatched.addEventListener('change', render);
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-copy]');
+    if (b) copy(b.dataset.copy || '');
+  });
+
+  $('#expandAll').addEventListener('click', () => {
+    allOpen = !allOpen;
+    document.querySelectorAll('details.more').forEach(d => { d.open = allOpen; });
+    $('#expandAll').textContent = allOpen ? 'collapse all' : 'expand all';
+  });
+
+  $('#copyDests').addEventListener('click', () => copy(EPS.map(e => e.dest).filter(Boolean).join('\n'), 'All destinations copied'));
+
+  $('#resetWatched').addEventListener('click', () => {
+    Object.keys(watched).forEach(k => delete watched[k]);
+    saveWatched();
+    document.querySelectorAll('.card').forEach(c => { c.classList.remove('watched'); const i = c.querySelector('.watched input'); if (i) i.checked = false; });
+    render();
+    say('Watched state reset');
+  });
+
+  $('#exportState').addEventListener('click', () => {
+    const payload = { version: 1, exported_at: new Date().toISOString(), watched, notes };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'reaction-log-state.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    say('State exported');
+  });
+  $('#importState').addEventListener('click', () => $('#importFile').click());
+  $('#importFile').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const payload = JSON.parse(await file.text());
+      Object.assign(watched, payload.watched || {});
+      Object.assign(notes, payload.notes || {});
+      saveWatched(); saveNotes(); render();
+      say('State imported');
+    } catch (err) { say('Import failed: ' + err.message); }
+    e.target.value = '';
+  });
+
+  $('#closePlayer').addEventListener('click', () => {
+    frame.src = 'about:blank';
+    player.hidden = true;
+    current = null;
+  });
+  $('#prev').addEventListener('click', () => step(-1));
+  $('#next').addEventListener('click', () => step(1));
+
+  document.addEventListener('keydown', e => {
+    if (!current || e.target.matches('input, textarea, select')) return;
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+    if (e.key === 'Escape') $('#closePlayer').click();
+  });
+})();
+</script>
+</body>
+</html>

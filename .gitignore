@@ -1,0 +1,22 @@
+# ---- local data & generated output (never commit) -------------------------
+# per-link artifacts, browser profiles, cookies, index.json
+runs/
+# generated local log; watched/notes state lives in the browser's localStorage
+log.html
+# retired zips and backups
+archive/
+# retired exploration scripts
+tools/legacy/
+
+# ---- python --------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ---- editors / OS --------------------------------------------------------
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

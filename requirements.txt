@@ -1,0 +1,4 @@
+requests>=2.31
+# only needed for the rinku / sflink farm (Cloudflare walker):
+cloakbrowser==0.6.5
+playwright==1.55.0
