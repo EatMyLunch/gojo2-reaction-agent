@@ -1,15 +1,14 @@
 # gojo2-reaction-agent
 
-**Run with any harness and any AI agent.** This repo is just a **skill**: a playbook
-([`AGENTS.md`](AGENTS.md)) plus a handful of small tools. There is no app to install, no daemon, no
-harness dependency — any agent that can read files and run shell commands can use it.
+**Run with any harness and any AI agent.** This repo is just a skill: a playbook
+([`AGENTS.md`](AGENTS.md)) plus a few small scripts. There is no app to install and no server to run.
 
-**Agentic parsing of bloated reaction-video links into real, playable URLs.**
+**Turns bloated reaction-video links into the real, playable URL.**
 
-Give the agent a shady shortlink (`blog.linksflys.com/…`, `rinku.me/…`, …) and it walks the safelink
-chain for you, records the destination + cookies, unlocks the video post, and appends everything to
-a local interactive log. It also writes down what it learned in `AGENTS.md`, so the next link is
-easier than the last one.
+Hand the agent a shady shortlink (`blog.linksflys.com/…`, `rinku.me/…`, …) and it follows the ad
+pages for you, saves the real link and the cookies, unlocks the video post, and adds everything to
+a local log page you can click through. It also writes down what it learned in `AGENTS.md`, so the
+next link is easier than the last one.
 
 ![the log](docs/screenshots/log-overview.png)
 
