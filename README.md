@@ -35,7 +35,7 @@ next link is easier than the last one.
    ```
 
    ```text
-   extract all episodes from https://gojo2.com/carlie-ange-***/
+   extract all episodes from https://gojo2.com/***/
    ```
 
    (any gojo2 series page that lists all its episodes works the same way)
