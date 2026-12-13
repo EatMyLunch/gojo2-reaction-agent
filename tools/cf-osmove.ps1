@@ -1,6 +1,6 @@
 # cf-osmove.ps1 - clear a Cloudflare "Just a moment..." Turnstile with REAL cursor movement only.
 #
-# Verified 2026-11-17 (see AGENTS.md §16): the interactive Turnstile on this farm clears when the
+# Verified 2026-11-17 (see docs/PLAYBOOK.md §16): the interactive Turnstile on this farm clears when the
 # real Windows cursor simply wanders over the page a few times. Clicking the checkbox (synthetic
 # OR manual) drives it into an endless re-challenge loop, so this script NEVER clicks.
 #

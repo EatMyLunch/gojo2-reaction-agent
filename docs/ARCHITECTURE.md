@@ -7,8 +7,8 @@ record of everything that was parsed along the way.
 
 The hard part is not the video host: it is the safelink farms in front of it. Each farm is a chain
 of gates, countdowns and rotating hosts that exists to show ads. The chain is walked by code; the
-knowledge of *how* to walk it lives in `AGENTS.md` and is updated by the agent every time something
-new is learned.
+knowledge of *how* to walk it lives in `docs/PLAYBOOK.md` and is updated by the agent every time
+something new is learned.
 
 ```
 shortlink ──▶ farm gate(s) ──▶ second-stage shortlink ──▶ video post ──▶ player embed ──▶ video
@@ -25,7 +25,8 @@ shortlink ──▶ farm gate(s) ──▶ second-stage shortlink ──▶ vide
 | `tools/unlock-gojo2.py` | gojo2 posts: GET the destination, POST the site password to `wp-login.php?action=postpass`, save `unlocked.html` + `cookies-unlocked.txt`, extract iframe/video/HLS URLs into `players.json` |
 | `tools/make-log.py` | scan every run folder, normalise it into `runs/index.json`, render `log.html` from the template |
 | `tools/log-template.html` | self-contained UI: groups, cards, sticky player, collapsible jars, localStorage state |
-| `AGENTS.md` | the playbook: farms, quirks, fixes, run logs. The "weights" of this project. |
+| `AGENTS.md` | the short entry point an agent reads first: commands and rules |
+| `docs/PLAYBOOK.md` | the full playbook: farms, quirks, fixes, run logs. The "weights" of this project. |
 
 ## Run artifacts
 
@@ -65,7 +66,7 @@ never be committed. Per-user state (watched, notes) is not in the file: the page
 
 1. The agent resolves a link with the existing tools.
 2. Whatever was surprising (a rotated gate host, a new decoy, a faster wait) is written into
-   `AGENTS.md` with the evidence.
+   `docs/PLAYBOOK.md` with the evidence.
 3. If the surprise is repeatable, the resolver is patched so the next run does not need the extra
    step.
 4. The run artifacts stay in `runs/`; the log shows the result.
@@ -75,7 +76,7 @@ reproducible part, the resolved links are personal output.
 
 ## Adding a farm
 
-1. Probe it and write down every hop in `AGENTS.md`.
+1. Probe it and write down every hop in `docs/PLAYBOOK.md`.
 2. Implement the walker in `tools/<farm>.py` following the artifact contract above (at minimum
    `destination-url.txt` + `cookies.txt`).
 3. `make-log.py` picks the folder up automatically; extend `farm_of()` if the farm has its own

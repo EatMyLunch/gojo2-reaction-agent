@@ -1,14 +1,15 @@
 # gojo2-reaction-agent
 
 **Run with any harness and any AI agent.** This repo is just a skill: a playbook
-([`AGENTS.md`](AGENTS.md)) plus a few small scripts. There is no app to install and no server to run.
+([`docs/PLAYBOOK.md`](docs/PLAYBOOK.md)) loaded through a short [`AGENTS.md`](AGENTS.md), plus a few
+small scripts. There is no app to install and no server to run.
 
 **Turns bloated reaction-video links into the real, playable URL.**
 
 Hand the agent a shady shortlink (`blog.linksflys.com/…`, `rinku.me/…`, …) and it follows the ad
 pages for you, saves the real link and the cookies, unlocks the video post, and adds everything to
-a local log page you can click through. It also writes down what it learned in `AGENTS.md`, so the
-next link is easier than the last one.
+a local log page you can click through. It also writes down what it learned in
+`docs/PLAYBOOK.md`, so the next link is easier than the last one.
 
 ![the log](docs/screenshots/log-overview.png)
 
@@ -48,8 +49,8 @@ next link is easier than the last one.
    agent — extracting multiple links at once works exactly the same way.
 
 The agent resolves the chain, writes `runs/<code>/`, prints the destination + complete cookie jar,
-updates `AGENTS.md` with anything new, and rebuilds `log.html`. That contract is the same for every
-agent:
+updates `docs/PLAYBOOK.md` with anything new, and rebuilds `log.html`. That contract is the same
+for every agent:
 
 | harness / agent | how to run it |
 |---|---|
@@ -57,14 +58,14 @@ agent:
 | Claude Code | `claude` in this folder (reads `AGENTS.md` / `CLAUDE.md`) |
 | Codex CLI | `codex` in this folder |
 | Cursor / Windsurf / Copilot / Cline | open the folder and let the agent read `AGENTS.md` |
-| anything else | paste `AGENTS.md` into the agent and give it shell access |
+| anything else | paste `AGENTS.md` + `docs/PLAYBOOK.md` into the agent and give it shell access |
 
 ## The loop
 
 ```
 you ──URL──▶ agent ──▶ resolver (tools/*.py) ──▶ runs/<code>/ (destination, cookies, players)
                      │
-                     ├─▶ AGENTS.md  (new quirks / fixes discovered on the way)
+                     ├─▶ docs/PLAYBOOK.md  (new quirks / fixes discovered on the way)
                      └─▶ tools/make-log.py ──▶ log.html  (local, gitignored, interactive)
 ```
 
@@ -93,7 +94,8 @@ python tools\make-log.py --open
 
 | path | what |
 |---|---|
-| `AGENTS.md` | the agent playbook: both farms, every quirk, run logs (this is where learning is stored) |
+| `AGENTS.md` | short entry point: what the repo is, the commands, the rules |
+| `docs/PLAYBOOK.md` | the full agent playbook: both farms, every quirk, run logs (learning is stored here) |
 | `tools/fast-chain.py` | linksflys resolver: shortlink → `gojo2.xyz/.../?v=%` + cookie jar (pure HTTP) |
 | `tools/rinku.py` | rinku/sflink resolver: CloakBrowser, Cloudflare + gate walker |
 | `tools/unlock-gojo2.py` | unlock password-protected gojo2 posts, extract player embeds |
@@ -137,7 +139,8 @@ them.
 - Python 3.10+
 - `requests`
 - `cloakbrowser` + a matching `playwright` (only for the rinku farm)
-- an agent that can read `AGENTS.md` and run shell commands (DeepSeek Harness, Claude Code, …)
+- an agent that can read `AGENTS.md` + `docs/PLAYBOOK.md` and run shell commands (DeepSeek Harness,
+  Claude Code, …)
 
 ## Disclaimer
 
