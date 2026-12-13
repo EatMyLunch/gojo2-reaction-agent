@@ -35,8 +35,10 @@ next link is easier than the last one.
    ```
 
    ```text
-   extract all episodes from https://gojo2.com/carlie-ange-fate-zero/
+   extract all episodes from https://gojo2.com/carlie-ange-***/
    ```
+
+   (any gojo2 series page that lists all its episodes works the same way)
 
    ```text
    extract these: https://rinku.me/GS6LB https://rinku.me/oWGC
