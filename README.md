@@ -1,16 +1,42 @@
 # gojo2-reaction-agent
 
+**Run with any harness and any AI agent.** This repo is just a **skill**: a playbook
+([`AGENTS.md`](AGENTS.md)) plus a handful of small tools. There is no app to install, no daemon, no
+harness dependency — any agent that can read files and run shell commands can use it.
+
 **Agentic parsing of bloated reaction-video links into real, playable URLs.**
 
-Give an AI agent a shady shortlink (`blog.linksflys.com/…`, `rinku.me/…`, …) and it walks the
-safelink chain for you, records the destination + cookies, unlocks the video post, and appends
-everything to a local interactive log. The agent also writes down what it learned in
-[`AGENTS.md`](AGENTS.md), so the next link is easier than the last one.
+Give the agent a shady shortlink (`blog.linksflys.com/…`, `rinku.me/…`, …) and it walks the safelink
+chain for you, records the destination + cookies, unlocks the video post, and appends everything to
+a local interactive log. It also writes down what it learned in `AGENTS.md`, so the next link is
+easier than the last one.
+
+![the log](docs/screenshots/log-overview.png)
 
 > This repo contains tooling only. It does not host, store or redistribute any video. Use it for
 > content you are allowed to watch, with your own accounts and your own machine.
 
 ---
+
+## Any harness, any agent
+
+The whole integration surface is one file:
+
+| harness / agent | how to run it |
+|---|---|
+| DeepSeek Harness | open this folder as the workspace — `AGENTS.md` is loaded automatically |
+| Claude Code | `claude` in this folder (reads `AGENTS.md` / `CLAUDE.md`) |
+| Codex CLI | `codex` in this folder |
+| Cursor / Windsurf / Copilot / Cline | open the folder and let the agent read `AGENTS.md` |
+| anything else | paste `AGENTS.md` into the agent and give it shell access |
+
+The contract for every agent is the same:
+
+1. resolve the shortlink with the matching `tools/*` script;
+2. write the artifacts to `runs/<code>/`;
+3. print the destination and the complete cookie jar;
+4. update `AGENTS.md` if anything new was learned;
+5. rebuild `log.html`.
 
 ## The loop
 
@@ -21,18 +47,10 @@ you ──URL──▶ agent ──▶ resolver (tools/*.py) ──▶ runs/<cod
                      └─▶ tools/make-log.py ──▶ log.html  (local, gitignored, interactive)
 ```
 
-1. **Give the agent a link.** It detects the farm and runs the right resolver.
-2. **Artifacts land in `runs/<code>/`** (`destination-url.txt`, `cookies.txt`, `cookie-header.txt`,
-   `unlocked.html`, `players.json`, …).
-3. **The agent updates `AGENTS.md`** with anything new it had to figure out. That file is the
-   project's memory, not a static README.
-4. **`log.html` is rebuilt.** Every resolved link becomes a card with players, links, collapsible
-   cookie jars and a note field. Your watched/notes state stays in the browser.
-
 ## Quick start
 
 ```powershell
-git clone https://github.com/<you>/gojo2-reaction-agent
+git clone https://github.com/EatMyLunch/gojo2-reaction-agent
 cd gojo2-reaction-agent
 
 python -m pip install -r requirements.txt
@@ -46,11 +64,9 @@ python tools\rinku.py https://rinku.me/GS6LB
 # unlock gojo2 posts with the site password + pull player embeds
 python tools\unlock-gojo2.py runs --password gojo2.com
 
-# rebuild the interactive log
+# rebuild the interactive log (and open it)
 python tools\make-log.py --open
 ```
-
-`log.html` is generated locally and **gitignored**: everybody's log is their own.
 
 ## What is in the box
 
@@ -62,6 +78,7 @@ python tools\make-log.py --open
 | `tools/unlock-gojo2.py` | unlock password-protected gojo2 posts, extract player embeds |
 | `tools/make-log.py` | scan `runs/` → `log.html` (+ `runs/index.json`) |
 | `tools/log-template.html` | the self-contained log page template |
+| `tools/shoot-log.py` | regenerate the README screenshots from `log.html` |
 | `tools/legacy/` | retired probes and helpers (kept locally, not committed) |
 | `docs/ARCHITECTURE.md` | how the chain, the artifacts and the log fit together |
 
@@ -76,6 +93,12 @@ python tools\make-log.py --open
   with copy buttons;
 - search, farm filter, "hide watched", watched checkboxes and notes persisted in
   `localStorage`, plus **export / import state** so you can move them between machines.
+
+Filtered to one series:
+
+![fate zero](docs/screenshots/log-fate-zero.png)
+
+`log.html` is generated locally and **gitignored**: everybody's log is their own.
 
 ## Supported farms
 
