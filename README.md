@@ -18,9 +18,37 @@ easier than the last one.
 
 ---
 
-## Any harness, any agent
+## How to use
 
-The whole integration surface is one file:
+1. **Clone the repo** to a path you want:
+
+   ```powershell
+   git clone https://github.com/EatMyLunch/gojo2-reaction-agent
+   ```
+
+2. **Open any coding-agent harness** (DeepSeek Harness, Claude Code, Codex CLI, Cursor, Windsurf,
+   Cline, …) with that folder as the workspace. That is the whole installation.
+
+3. **Start saying what you want**, for example:
+
+   ```text
+   extract https://blog.linksflys.com/0u0wH
+   ```
+
+   ```text
+   extract all episodes from https://gojo2.com/carlie-ange-fate-zero/
+   ```
+
+   ```text
+   extract these: https://rinku.me/GS6LB https://rinku.me/oWGC
+   ```
+
+   Using a **Discord bot**? Fetch the URL (or several) from the bot first, then hand the list to the
+   agent — extracting multiple links at once works exactly the same way.
+
+The agent resolves the chain, writes `runs/<code>/`, prints the destination + complete cookie jar,
+updates `AGENTS.md` with anything new, and rebuilds `log.html`. That contract is the same for every
+agent:
 
 | harness / agent | how to run it |
 |---|---|
@@ -29,14 +57,6 @@ The whole integration surface is one file:
 | Codex CLI | `codex` in this folder |
 | Cursor / Windsurf / Copilot / Cline | open the folder and let the agent read `AGENTS.md` |
 | anything else | paste `AGENTS.md` into the agent and give it shell access |
-
-The contract for every agent is the same:
-
-1. resolve the shortlink with the matching `tools/*` script;
-2. write the artifacts to `runs/<code>/`;
-3. print the destination and the complete cookie jar;
-4. update `AGENTS.md` if anything new was learned;
-5. rebuild `log.html`.
 
 ## The loop
 
