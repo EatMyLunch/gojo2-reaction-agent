@@ -26,6 +26,10 @@ def main() -> int:
     )
     page = ctx.pages[0] if ctx.pages else ctx.new_page()
     page.goto(log.as_uri(), wait_until="load", timeout=30000)
+    # The persistent screenshot profile is shared between runs: start from a
+    # clean viewing state so screenshots never show yesterday's progress.
+    page.evaluate("() => localStorage.clear()")
+    page.reload(wait_until="load", timeout=30000)
     page.wait_for_timeout(500)
     page.screenshot(path=str(OUT / "log-overview.png"))
 
@@ -33,6 +37,12 @@ def main() -> int:
     page.fill("#search", "fate zero")
     page.wait_for_timeout(250)
     page.screenshot(path=str(OUT / "log-fate-zero.png"))
+
+    # the narrow / phone layout
+    page.fill("#search", "")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_timeout(300)
+    page.screenshot(path=str(OUT / "log-mobile.png"))
 
     ctx.close()
     print(f"wrote {len(list(OUT.glob('*.png')))} screenshots to {OUT}")

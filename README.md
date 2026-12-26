@@ -109,17 +109,41 @@ python tools\make-log.py --open
 
 `log.html` is a single self-contained file (no CDN, works from `file://`):
 
-- one card per resolved link, grouped by series, sorted by episode;
-- a sticky player with prev/next (also `←`/`→`, `Esc` to close);
+### Latest update — faster and easier to browse
+
+- **Less work on open.** Cookie jars and notes are built only when a card is expanded, search is
+  backed by a pre-built index and coalesced to one render per frame, and series are collapsible.
+  The page stays responsive with hundreds of links.
+- **Find things faster.** A series sidebar with counts, summary stats (links / series / playable),
+  season headings, a **Continue watching** button, and clearer cards with one-tap Play / Open post /
+  Source actions.
+- **Better viewing.** The player opens as a focused modal with previous/next (also `←` / `→`,
+  `Esc` to close) and returns you to the same scroll position.
+- **Cleaner metadata.** Old rinku stream links recover their real title and description (and
+  YouTube / Abyss embeds where present); episodes are grouped into seasons; dead ends are labelled
+  **Open post** instead of showing a Play button that cannot work.
+- **Your state is safe.** Watched, notes and export/import keep the same v1 schema, so existing
+  browser state continues to work.
+
+Measured on this repo's 122-link log in headless Chromium: initial DOM nodes went from 5,134 to
+2,557, script time from 17.8 ms to 6.7 ms, farm-filter re-render from 16.1 ms to 5.6 ms, and a
+local reload from 107 ms to 87 ms (medians).
+
+Also included:
+
+- one card per resolved link, grouped by series and season, sorted by episode;
 - per card: Abyss embed, Rumble / alt player, gojo2 post, shortlink;
 - collapsible **cookie jars** (unlocked session jar + chain jar), headers and player URLs, all
   with copy buttons;
-- search, farm filter, "hide watched", watched checkboxes and notes persisted in
-  `localStorage`, plus **export / import state** so you can move them between machines.
+- search, farm filter, "hide watched", watched checkboxes and notes persisted in `localStorage`,
+  plus **export / import state** so you can move them between machines;
+- responsive layout down to 390 px wide.
 
 Filtered to one series:
 
 ![fate zero](docs/screenshots/log-fate-zero.png)
+
+![mobile](docs/screenshots/log-mobile.png)
 
 `log.html` is generated locally and **gitignored**: everybody's log is their own.
 

@@ -23,8 +23,8 @@ shortlink ──▶ farm gate(s) ──▶ second-stage shortlink ──▶ vide
 | `tools/fast-chain.py` | linksflys farm: detects the current gate host from the stage 302, replays the form, polls the server-side dwell, follows hops, fetches the destination with the literal `?v=%` |
 | `tools/rinku.py` | rinku/sflink farm: CloakBrowser, Cloudflare Turnstile, article gates (`sf-frm2` → `sf-frm2-t`), hop redirector |
 | `tools/unlock-gojo2.py` | gojo2 posts: GET the destination, POST the site password to `wp-login.php?action=postpass`, save `unlocked.html` + `cookies-unlocked.txt`, extract iframe/video/HLS URLs into `players.json` |
-| `tools/make-log.py` | scan every run folder, normalise it into `runs/index.json`, render `log.html` from the template |
-| `tools/log-template.html` | self-contained UI: groups, cards, sticky player, collapsible jars, localStorage state |
+| `tools/make-log.py` | scan every run folder, normalise it into `runs/index.json` (series / season / episode, legacy stream metadata, players, jars), render `log.html` from the template |
+| `tools/log-template.html` | self-contained UI: series sidebar, season groups, lazy details, modal player, localStorage state |
 | `AGENTS.md` | the short entry point an agent reads first: commands and rules |
 | `docs/PLAYBOOK.md` | the full playbook: farms, quirks, fixes, run logs. The "weights" of this project. |
 
@@ -55,8 +55,23 @@ runs/**/media.json          ─┘
 ```
 
 `make-log.py` derives, per entry: farm (from cookie domains), shortlink (rebuilt from the folder
-code), series and episode (from the destination slug / page title), title, gate host and duration
-(from `fast-chain.log`), players and cookie jars. Duplicate destinations are merged, newest wins.
+code), series, season and episode (from the destination slug / page title), display title,
+description, gate host and duration (from `fast-chain.log`), players and cookie jars. Series names
+are normalised so the same show from different reactors stays distinct but the season is pulled out
+into its own field. Legacy rinku destinations (`#content=` / `#video=` fragments) are decoded for
+their original title, description and player embeds. Duplicate destinations are merged, newest wins.
+
+### How the page stays fast
+
+- The template precomputes a lowercase search index per entry and coalesces search renders to one
+  per animation frame.
+- Cards are rendered as small shells; the cookie jars, headers and notes for a card are built only
+  when its **Details** section is opened.
+- A group is rendered collapsed only when the user collapses it; opening a group costs nothing
+  extra because its shells already exist. The series sidebar filters with one click.
+- The player is a single modal iframe, so only one embed is ever mounted at a time.
+- Watched / notes state is read once at start-up and written on change; export / import uses the
+  same v1 JSON shape as before.
 
 `log.html` is **generated and gitignored**. It embeds cookies and signed player URLs, so it must
 never be committed. Per-user state (watched, notes) is not in the file: the page keeps it in
