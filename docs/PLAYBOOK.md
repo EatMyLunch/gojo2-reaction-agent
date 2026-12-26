@@ -1085,6 +1085,11 @@ after the first one-off repo, 2026-12-23):
 - Staging clone: `runs\eatmylunch-pages\` (git remote `origin`, root `index.html`, `README.md`,
   empty `.nojekyll`). It has no local folder for the artifact itself; S2 is a copy of
   `C:\Users\Puranda\.dsh\artifacts\attack-on-titan-s2-natalie-gold.html`.
+
+> **2026-12-26 status:** this repo was gone during the Carlie & Ange run —
+> `gh api repos/EatMyLunch/pages` and the Hub URL both returned 404, and it was not in
+> `gh repo list EatMyLunch`. No replacement repo was created; the §34 page stays local.
+> Re-check before following the setup below.
 - S2 page: slug `aot-s2-reaction-links` → `https://eatmylunch.github.io/pages/aot-s2-reaction-links/`.
 - S3 page: slug `aot-s3-reaction-links` → `https://eatmylunch.github.io/pages/aot-s3-reaction-links/`
   (separate page built from the S2 template, hub card above S2, 2026-12-23, commit `ee1d3f3`).
@@ -1305,3 +1310,99 @@ User: "now do season 4 pls..." then "only first 10 episodeds for season 4". The 
   2 `939590`/`hl3V8tFJ`/`O3ZzxXV9F`; 3 `938769`/`055N`/`TzRU3yK2Z`; 4 `574507`/`h2Mc`/`st1Sz_aBy`;
   5 `227612`/`Xaq2o9`/`CJbekuoq7`; 6 `575783`/`pdlhx4Jm`/`MgOavtKjU`; 7 `683754`/`SX0YW5k`/`5ZR40yCaM`;
   8 `494005`/`e9iE`/`U_NanGxQz`; 9 `481194`/`UdeIO0`/`XsHy7mWk8`; 10 `860597`/`EepW`/`mqYm0ZAS_`.
+
+---
+
+## 32. Run log — 2026-12-26 (`CAsUdK` → HK Code Geass 2×10)
+
+- Input `https://blog.linksflys.com/CAsUdK`; `tools\fast-chain.py` resolved it in **11.47 s**.
+  Gate host auto-detected as `ffnicknamestyle.com`; hop 1 was `https://blog.linksflys.com/YZR1iZ`;
+  destination `https://gojo2.xyz/356913/hk-code-geass-2x10/?v=%` (post `989000`, title
+  "HK Code Geass 2×10"). Destination GET 200, `blocked=False`, `passwordForm=True`.
+  Artifacts: `runs\CAsUdK\`.
+- Environment note: `python` on PATH was the unusable Microsoft Store alias. The working
+  interpreter was `C:\Users\Administrator\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe`;
+  installed `requests` into it with pip before running the resolver.
+
+---
+
+## 33. Run log — 2026-12-26 (`Carlie Ange Erased`, episode 1 only)
+
+- Series page `https://gojo2.com/carlie-ange-erased/` lists episode 1 at
+  `https://blog.linksflys.com/4f1w` with `Password = gojo2.com`; later episodes were skipped.
+- `fast-chain.py` took **13.09 s** (gate `ffnicknamestyle.com`; hop 1 `GedFHs`) → destination
+  `https://gojo2.xyz/342483/ca-erased-episode-1/?v=%` (post `988830`, title
+  "CA Erased Episode 1"). `unlock-gojo2.py runs\4f1w --password gojo2.com` → `ok=True`.
+  Artifacts: `runs\4f1w\` (`unlocked.html`, `cookies-unlocked.txt`, `players.json`).
+- This post's two embeds are Rumble and Abyss, not gojo8. The first iframe is
+  `https://rumble.com/embed/v7ggwrc/?pub=4qaiag` and currently shows "Premium Only Content".
+  The free second player is `https://abyssplayer.com/FQ3etdHP_`, which returns 200 with the video
+  title "Carlie and Ange Erased Episode 1.mp4" (use it embedded, as in §29).
+
+---
+
+## 34. Run log — 2026-12-26/27 (`Carlie & Ange Erased` 1–12, WP slug lookup, local watch-along page)
+
+The series page `https://gojo2.com/carlie-ange-erased/` lists linksflys codes only for episodes
+1–4; the 5–12 rows just point at Discord/Telegram. A Telegram channel search
+(`https://t.me/s/dmex2?q=Carlie%20Ange%20Erased`) surfaced rinku codes for 5–12, but those gates
+never passed Cloudflare in this session. The reliable route was the gojo2 WordPress REST API.
+
+- **New: exact-slug lookup skips the safelink gate.** `GET
+  https://gojo2.xyz/wp-json/wp/v2/posts?slug=<slug>&_fields=id,slug,link,title` with a plain
+  `User-Agent: Mozilla/5.0` returns the post id + permalink even while the page is
+  password-protected. The REST `?search=erased` returned zero episode posts, so an empty search
+  does NOT mean the post is missing. A full Chrome UA with a larger `_fields` list got a
+  Hostinger hcdn `403 Checking your browser`; keep the UA plain and `_fields` minimal. The
+  permalink plus `?v=%` is the destination; run `unlock-gojo2.py` with password `gojo2.com` as
+  usual. Helper: `tools\wp-slug.py`:
+
+  ```powershell
+  python tools\wp-slug.py --pattern "ca-erased-episode-{n}" --start 1 --end 12 --out runs\_carlie-ange-erased\wp-episode-posts.json
+  python tools\wp-slug.py ca-erased-episode-5
+  ```
+
+  It accepts a slug, a gojo2 post URL, or `--pattern` + `--end`; it writes JSON when `--out` is
+  given and exits nonzero if a slug is missing. Tested 12/12 against the recorded post ids.
+
+- **Resolved posts (all unlocked, password `gojo2.com`).** Artifacts per post are in its
+  `runs\<code>\` folder (`destination-url.txt`, `unlocked.html`, `cookies-unlocked.txt`,
+  `players.json`). The full metadata/build record is in `runs\_carlie-ange-erased\`.
+
+  | ep | run folder | post id | destination |
+  |---:|---|---:|---|
+  | 1 | `4f1w` | 988830 | `https://gojo2.xyz/342483/ca-erased-episode-1/?v=%` |
+  | 2 | `l8DUwYcP` | 988834 | `https://gojo2.xyz/839015/ca-erased-episode-2/?v=%` |
+  | 3 | `4eIldB` | 988988 | `https://gojo2.xyz/497729/ca-erased-episode-3/?v=%` |
+  | 4 | `dnsrI` | 988989 | `https://gojo2.xyz/565447/ca-erased-episode-4/?v=%` |
+  | 5 | `riFI9z2Z` | 989367 | `https://gojo2.xyz/516101/ca-erased-episode-5/?v=%` |
+  | 6 | `cHmUi` | 989368 | `https://gojo2.xyz/656774/ca-erased-episode-6/?v=%` |
+  | 7 | `X6SM` | 989455 | `https://gojo2.xyz/294435/ca-erased-episode-7/?v=%` |
+  | 8 | `wgGVR` | 989456 | `https://gojo2.xyz/492123/ca-erased-episode-8/?v=%` |
+  | 9 | `1koKdli` | 989637 | `https://gojo2.xyz/839948/ca-erased-episode-9/?v=%` |
+  | 10 | `qqAEAMA` | 989638 | `https://gojo2.xyz/885227/ca-erased-episode-10/?v=%` |
+  | 11 | `IqDs5` | 989856 | `https://gojo2.xyz/514072/ca-erased-episode-11/?v=%` |
+  | 12 | `qODEri` | 989857 | `https://gojo2.xyz/911920/ca-erased-episode-12/?v=%` |
+
+- **Players:** every `players.json` has Rumble + Abyss iframes. Use the
+  `https://abyssplayer.com/<code>` one (the Rumble embed is the Premium Only Content surface).
+  `runs\_carlie-ange-erased\abyss-check.json` records HTTP 200 and the episode-matched title for
+  all 12 Abyss players.
+
+- **Artifact:** `runs\_carlie-ange-erased\erased-watch-along.html`, 516,659 bytes — a
+  self-contained 12-episode “ERASED watch-along” page (poster, synopsis, episode cards, genre /
+  episode filters, next-unwatched CTA, inline Abyss dialog, prev/next, watched checkboxes,
+  keyboard/backdrop close, responsive 320–1920, `localStorage` progress). It embeds three woff2
+  fonts, poster and banner art; only the Abyss iframe loads from the network, and only when the
+  dialog opens. Built by `runs\_carlie-ange-erased\build_page.py` from `page-template.html`,
+  `page.css`, `page.js`, `episode-page-meta.json`, `anime-metadata.json` (AniList 21234) and
+  `players.json`. The old banner’s giant wordmark is behind the copy on narrow screens; the page
+  now uses `closing-art.jpg` (a 750×600 right-hand crop of the banner). Do not regress that.
+
+- **QA (all on the final 516,659-byte build):** `qa_page.py` passed behavior, dialog, filters,
+  320–1920 overflow and console/page-error checks (`qa-report.json`, status `pass`);
+  `qa_embeds.py` loaded all 12 Abyss embeds in the real dialog with HTTP 200, matching frame
+  title and video element (`qa-embeds-report.json`); `qa_file_url.py` passed a `file://` load
+  with localStorage persistence and iframe open (`qa-file-report.json`, status `pass`). The
+  page is at `runs\_carlie-ange-erased\erased-watch-along.html`; the central Pages repo was
+  missing (§25 status), so it was left local.
