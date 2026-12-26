@@ -106,6 +106,8 @@ reference — the old Edge path cannot pass Cloudflare any more.
 | `rinku.me/TUnStrn` | HAYLOANDKISS – The Apothecary Diaries 2x20 (E44 The Stronghold) — `/p/reaction.html#content=…` plain YouTube embed `youtu.be/7iP1qwuFQ88`, no extension needed, CloakBrowser walk 4 min 25 s on 2026-12-06 | `runs\TUnStrn\` |
 | `rinku.me/h5Ri` | HAYLOANDKISS – The Apothecary Diaries 2x21 (E45 Taibon) — `/p/reaction.html#content=…` plain YouTube embed `youtu.be/MCpRq7VVVbk`, no extension needed, CloakBrowser walk 5 min 0 s on 2026-12-06 | `runs\h5Ri\` |
 | `blog.linksflys.com/0u0wH` | **CA Fate Zero Episode 1** — gojo2 post 584242 password-protected, gate host had rotated to `ffnicknamestyle.com`, fast-chain 12.4 s on 2026-12-13 (§21) | `runs\0u0wH\` |
+| `rinku.me/lXim` | CARLIE_AND_ANGE – Fate Zero Ep 23 FULL REACTION! — `/p/stream-link.html#video=…` (1687-char URL), **needs the Patreaction Player extension**, CloakBrowser walk 2 min 40 s on 2026-12-13 | `runs\lXim\` |
+| `rinku.me/OOF5xb7O` | CARLIE_AND_ANGE – Fate Zero Ep 24 FULL REACTION! — `/p/stream-link.html#video=…`, **needs the Patreaction Player extension**, CloakBrowser walk 2 min 41 s on 2026-12-13 | `runs\OOF5xb7O\` |
 
 ## How to watch the result — two destination shapes
 
@@ -990,3 +992,316 @@ Two fixes in `tools\fast-chain.py`:
   the path+query copied verbatim, so `?v=%` survives, and the `Set-Cookie`s of that unlocked request
   are merged into the jar (`PHPSESSID`, `pvc_visits[0]`). Verified both ways: `%25` → blocked,
   `%` → password form.
+
+---
+
+## 22. Run log — 2026-12-13 (Natalie Gold AoT S1 1x1–1x25, whole-season batch)
+
+First **series-page batch** run: the user pasted a gojo2 series page and asked for one season only.
+
+- Series page `https://gojo2.com/natalie-gold-attack-on-titan/` is a plain table of
+  `1xN Mini → https://blog.linksflys.com/<code>` rows with `Password = gojo2.xyz` (the gojo2 post
+  password, **not** the `gojo2.com` default of `unlock-gojo2.py`). S1 = 25 rows (`1x1`–`1x25`);
+  S2/S3/S4 and two movie rows follow.
+- Chain: `python tools\fast-chain.py -f runs\natalie-gold-aot-s1-links.txt -Jobs 6 -OutRoot runs\natalie-gold-aot-s1`
+  → **25/25 resolved in 61 s** (12–13.6 s per link, 6 concurrent), every destination
+  `https://gojo2.xyz/<id>/nt-aot-1xN/?v=%`.
+- Unlock: `python tools\unlock-gojo2.py runs\natalie-gold-aot-s1 --password gojo2.xyz --jobs 6`
+  → **25/25 unlocked** (`ok=True`, no password form left).
+- Each unlocked post carries **two iframes**: `https://gojo8.rpmvid.com/#<code>` (JS player,
+  "Loading…") and `https://abyssplayer.com/<code>` — the latter is the **direct video**
+  (`Natalie Gold AOT 1xN.mp4`, e.g. `abyssplayer.com/jQG6kO8t8` → "Natalie - Attack on Titan 1x1.mp4").
+  Use the abyssplayer iframe as the playable link; rpmvid is the secondary player.
+- Artifacts: `runs\natalie-gold-aot-s1\<code>\{destination-url.txt, cookies.txt, cookie-header.txt,
+  unlocked.html, cookies-unlocked.txt, players.json}` + `unlock.json` summary.
+- Note: the series page's `3x9` row shows link text `Fyiq32A` but href `OvdDGB` (page typo) — trust the href.
+
+---
+
+## 23. Run log — 2026-12-13 (tii.la alias → srnky; code `rKEFWFg9tNu` is dead)
+
+`https://tii.la/rKEFWFg9tNu` is a plain **301 → `https://srnky.com/rKEFWFg9tNu`** (no tii.la
+interstitial, no Set-Cookie; the Location is stable across UA / Referer / Accept-Language).
+`tii.la` serves the same shrinkearn alias homepage as `srnky.com`, and `shrinkearn.com/<code>`
+301s to `srnky.com/<code>` as well, so **srnky.com is the canonical host** of that install.
+
+The code itself is gone: `srnky.com/rKEFWFg9tNu` answers the app's 404 (`The requested address
+'/rKEFWFg9tNu' was not found`, 3674 B, sets an `ab` cookie), byte-identical to a random code.
+Codes are **case-sensitive** (`ar1Vk1hwI3m` → 200; `AR1VK1HWI3M` / `ar1vk1hwi3m` → 404).
+
+Confirmed not a local/UA/geo problem:
+
+| probe | result |
+|---|---|
+| session with srnky homepage cookies + full browser headers | 404 |
+| CloakBrowser, headless and headed (real Turnstile-capable browser) | lands on srnky 404, title `Error` |
+| `X-Requested-With: XMLHttpRequest` + `Accept: application/json` | `{"message":"404 Not Found","url":"/rKEFWFg9tNu","code":404}` |
+| `POST /b/<code>` | 302 back to the 404 GET |
+| `r.jina.ai` fetch and `srnky-com.translate.goog` proxy (other egress IPs) | 404 both |
+| Wayback CDX | no capture of either URL |
+| archive.today | CAPTCHA wall (no snapshot found) |
+| aizernal.xyz resolver (third-party srnky/ShrinkEarn resolver, Turnstile) | "ShrinkEarn did not complete verification in time" |
+
+Lesson: a `tii.la` link is just a srnky alias domain — follow its 301 and resolve the
+`srnky.com/<code>` URL with §19's form probe. A deleted/expired code cannot be recovered: the
+404 carries no destination, and the `d=` parameter only exists on the live captcha page.
+
+---
+
+## 24. Run log — 2026-12-23 (Natalie Gold AoT S2 2x1–2x12, whole-season batch, log season grouping)
+
+Same series page as §22 (`https://gojo2.com/natalie-gold-attack-on-titan/`), **season 2 only**:
+12 rows `2x1`–`2x12` on `blog.linksflys.com`, all still `Password = gojo2.xyz`.
+
+- Series page is Cloudflare-challenged for `python requests` (403); `web_fetch` returns the plain
+  HTML table (S2 had 12 rows; S3/S4/movies left alone).
+- Chain: `python tools\fast-chain.py -f runs\natalie-gold-aot-s2-links.txt -Jobs 6 -OutRoot runs\natalie-gold-aot-s2`
+  → **12/12 in 27 s**, destinations `https://gojo2.xyz/<id>/nt-aot-2xN/?v=%` for all but 2×6/2×7,
+  which the uploader posted as `ng-aot-2x6` / `ng-aot-2x7` (post titles `NG – AOT 2×6/7`).
+- Unlock: `python tools\unlock-gojo2.py runs\natalie-gold-aot-s2 --password gojo2.xyz --jobs 6 --out runs\natalie-gold-aot-s2\unlock.json`
+  → **12/12 ok**. Same two iframes as §22; `abyssplayer.com/<code>` is the direct video
+  (abyss `<title>`: `Natalie Gold AOT 2x1…`, `Natalie Gold Attack on Titan 2x3 (fixed).mp4`,
+  `Natalie - AOT 2x10…2x12.mp4`).
+- `runs\natalie-gold-aot-s2\episode-order.md` = 12-row table with the Wikipedia S2 titles
+  (Beast Titan … Scream).
+- `tools\make-log.py` gained season-aware grouping: `series` gets a ` S<season>` suffix
+  (`nt-aot S1` / `nt-aot S2`) and a `season` field, read from the title when it says `2x1` and
+  from the slug otherwise (`NT AOT 2×1` uses `×`, so the title regex misses it). `clean_title`
+  now strips only a trailing site suffix, so `NG – AOT 2×6 – gojo2.xyz` no longer collapses to
+  `NG`. `SERIES_ALIAS = {"ng-aot": "nt-aot"}` maps the typo slug onto the series.
+- Rebuilt `log.html`: 90 links, groups now `nt-aot S1` (25) and `nt-aot S2` (12), plus the
+  season-split `Hk Code Geass S1/S2` and `Nis Dark S2/S3` groups.
+
+---
+
+## 25. Sharing pages (ONE central GitHub Pages repo)
+
+All shareable HTML pages go in a single repo — never a new repo per page (user asked for this
+after the first one-off repo, 2026-12-23):
+
+- Repo: `https://github.com/EatMyLunch/pages` (public, branch `main`, Pages from `/`)
+- Hub: `https://eatmylunch.github.io/pages/` (root `index.html` card list)
+- A page: `https://eatmylunch.github.io/pages/<slug>/` (folder with `index.html`)
+- Staging clone: `runs\eatmylunch-pages\` (git remote `origin`, root `index.html`, `README.md`,
+  empty `.nojekyll`). It has no local folder for the artifact itself; S2 is a copy of
+  `C:\Users\Puranda\.dsh\artifacts\attack-on-titan-s2-natalie-gold.html`.
+- S2 page: slug `aot-s2-reaction-links` → `https://eatmylunch.github.io/pages/aot-s2-reaction-links/`.
+- S3 page: slug `aot-s3-reaction-links` → `https://eatmylunch.github.io/pages/aot-s3-reaction-links/`
+  (separate page built from the S2 template, hub card above S2, 2026-12-23, commit `ee1d3f3`).
+- S4 page: slug `aot-s4-reaction-links` → `https://eatmylunch.github.io/pages/aot-s4-reaction-links/`
+  (first 10 episodes 4×1–4×10; summaries + inline player, 2026-12-24, commit `9de85e3`).
+- The old one-off repo `EatMyLunch/aot-s2-reaction-links` now only holds a meta-refresh redirect
+  to the central URL (old URL `https://eatmylunch.github.io/aot-s2-reaction-links/` still works
+  and lands on the S2 page). `gh repo delete` is blocked — the gh token lacks the `delete_repo`
+  scope (`gh auth refresh -h github.com -s delete_repo`, or web Settings → Danger Zone).
+
+Adding a page (no repo/Pages setup needed):
+
+1. Put the page at `runs\eatmylunch-pages\<slug>\index.html` (self-contained HTML; `.nojekyll` is set).
+2. Add a `<li><a class="card" href="<slug>/">…</a></li>` card to the root `index.html`.
+3. In `runs\eatmylunch-pages\`: `git add -A`, `git commit -m "..."`, `git push` — Pages rebuilds in ~15–20 s.
+4. Verify `https://eatmylunch.github.io/pages/` and `.../<slug>/` return 200 and the hub card
+   click-through works (headless CloakBrowser script, `runs\_check_hub_pages.py` pattern).
+
+Setup notes (done once, 2026-12-23): `gh repo create EatMyLunch/pages --public --source . --remote origin --push`;
+enable Pages with `gh api -X POST repos/EatMyLunch/pages/pages --input payload.json` (payload
+`{"source":{"branch":"main","path":"/"}}`). **Repo name `pages` collides with the Pages API
+sub-resource**: repo endpoint is `repos/EatMyLunch/pages`, Pages endpoint is
+`repos/EatMyLunch/pages/pages` — the wrong path gives a 404 `Not Found`. Poll
+`gh api repos/EatMyLunch/pages/pages --jq .status` until `built`, then check the URLs return 200
+with content hashes equal to the local files. PowerShell 5.1 `gh api --jq` with `\(...)`/double
+quotes breaks — use simple filters. `gh repo create` prints progress to stderr (shows red) but
+still succeeds. The GitHub account `EatMyLunch` is already signed in in Edge and the `gh` CLI
+(scopes gist, read:org, repo, workflow).
+
+There are no S3 credentials on this machine. The `dsh-artifact-uploader` plugin's
+`artifact_s3_upload` / `artifact_release_publish` tools need S3 env vars / a release config and do
+not apply to a plain page; `artifact_share_file` is local-only (no URL).
+
+---
+
+## 26. Run log — 2026-12-23 (Natalie Gold AoT S3 3x1–3x22, whole-season batch, absolute-episode slugs, shared page)
+
+Same series page (`https://gojo2.com/natalie-gold-attack-on-titan/`), **season 3 only**: 22 rows
+`3x1`–`3x22` (3x11–3x22 are labelled `3xN - Mini` on the page; the 3x9 row's link text reads
+`Fyiq32A` but its href — and the resolved post — is `OvdDGB`; always trust the href). Password
+`gojo2.xyz`.
+
+- Chain: `python tools\fast-chain.py -f runs\natalie-gold-aot-s3-links.txt -Jobs 6 -OutRoot runs\natalie-gold-aot-s3`
+  → **22/22**, log `runs\natalie-gold-aot-s3-batch.log`. PowerShell's `2>&1 | Tee-Object` wrapper
+  reports exit code 1 with `NativeCommandError` for the stderr progress lines even when all 22 JSON
+  lines say done — check the JSON lines, not the exit code.
+- Unlock: `python tools\unlock-gojo2.py runs\natalie-gold-aot-s3 --password gojo2.xyz --jobs 6 --out runs\natalie-gold-aot-s3\unlock.json`
+  → **22/22 ok**. Destinations `https://gojo2.xyz/<id>/nt-aot-3xN/?v=%` except:
+  - 3×6 → `nt-aot-3x6`, post title `NT AOT 3×6 V2`;
+  - 3×13 → `nt-aot-ep-50`, title `NT AOT Ep 50`;
+  - 3×14 → `nt-aot-ep-51`, title `NT AOT Ep 51` (overall episode numbering: 50/51 = S3E13/E14).
+  Their abyssplayer `<title>`s read `Natalie Gold AOT 3x3.mp4` / `Natalie Gold AOT 3x4.mp4`
+  (same names as 3×3/3×4) but the durations differ (3x3 22:52 vs ep50 25:51; 3x4 23:20 vs
+  ep51 23:22), so they are different videos — an uploader filename typo, not a duplicate. The
+  mapping follows the gojo2 series-page row order (Wikipedia S3 titles).
+- `runs\natalie-gold-aot-s3\episode-order.md` = 22-row table (`runs\_write_s3_episode_order.py`).
+- `tools\make-log.py`: added `ABSOLUTE_EPISODE = {"nt-aot-ep-50": (3, 13), "nt-aot-ep-51": (3, 14)}`
+  because `NT AOT Ep 50` yields series `NT AOT`, ep 50, no season and the slug has no `NxM`.
+  In `scan()` after `season = ...`: `fixed = ABSOLUTE_EPISODE.get(slug); if fixed: season, ep = fixed; series = slug.rsplit("-ep-", 1)[0]`.
+- Rebuilt `log.html`: **112 links**, groups `nt-aot S1` 25, `nt-aot S2` 12, `nt-aot S3` 22
+  (11 groups total). `runs\_check-log.py` → cards 112, stat `112 links · 11 series`, search
+  `fate zero` → 22 cards, js errors [].
+- Headless probe of abyssplayer pages: top-level navigation bounces to abyss.to (use the iframe
+  probe `runs\_probe_abyss_iframe.py` / `_probe_abyss_all.py`; a `http://localhost/...` host page
+  with the abyss URL in an iframe is accepted and `<video>.duration` is readable). All 22 distinct
+  (7/15/19 timed out once, 640×360 or 854×480).
+- New separate page (not inside the S2 page): `runs\eatmylunch-pages\aot-s3-reaction-links\index.html`
+  built from the S2 page by `runs\_build_s3_page.py` (22 rows, footer note about Ep 50/51 titles),
+  hub card added above S2, commit `ee1d3f3` pushed → `https://eatmylunch.github.io/pages/aot-s3-reaction-links/`
+  live (200, 22 rows, 22 play, 22 gojo). Live check `runs\_check_s3_live.py` → hub cards 2 (S3
+  first), click-through works, S2 still 12 rows, mobile hscroll false, js errors [].
+- Local check `runs\_check_s3_page_local.py` → 22 rows, copy button says `22 links copied`,
+  desktop/mobile screenshots `runs\artifact-s3-desktop.png` / `runs\artifact-s3-mobile.png`.
+
+---
+
+## 27. Short episode summaries on the AoT S2/S3 pages (2026-12-23)
+
+User asked to add a small summary per episode to both the S2 and S3 pages. Source is the
+Wikipedia episode lists (`Attack_on_Titan_season_2` / `_season_3`); the wikitext was fetched via
+the MediaWiki API (`action=parse&prop=wikitext&formatversion=2`) into `runs\_wiki_s2.txt` /
+`runs\_wiki_s3.txt`, parsed to `runs\_wiki_summaries.json` (raw) and cleaned to
+`runs\_wiki_summaries_clean.json` (`_fetch_wiki_wikitext.py`, `_parse_wiki_summaries.py`,
+`_clean_wiki_summaries.py`).
+
+- A background workflow (`aot-s2-s3-episode-summaries`, 4 parallel agents) condensed the cleaned
+  Wikipedia plot text into 1–2 sentence, 22–38 word, present-tense summaries →
+  `runs\_episode_summaries_short.json` (keys "2"/"3" → n → text). It only uses source facts.
+- `runs\_apply_episode_summaries.py` applies them to both pages and is **idempotent** (strips old
+  `tr.syn` rows, credit line and CSS before re-inserting). It inserts after each episode row:
+  `<tr class="syn"><td colspan="4">…</td></tr>`, adds CSS
+  `tr.syn td { border-top: 0; padding-top: 0; padding-bottom: .85rem; color: var(--muted); font-size: .88rem; line-height: 1.5; }`
+  and a mobile override (`tr.syn { border-top: 0; padding: 0; }` /
+  `tr.syn td { padding: 0 0 .25rem; font-size: .9rem; line-height: 1.5; }`), plus a footer credit
+  `Episode summaries adapted from Wikipedia’s season N episode list (CC BY-SA 4.0).` It also
+  updates both hub card descriptions to mention “short episode summaries”.
+- Commit `b4554af` pushed. Live verified with `runs\_check_summaries_live.py`: hub 3599 B, S2
+  15568 B (12 syn rows), S3 22566 B (22 syn rows); live bytes == local bytes; 22/22 and 12/12
+  links intact, mobile hscroll false, js errors []. Local check `runs\_check_summaries_local.py`
+  (desktop/mobile screenshots `runs\summary-s2-desktop.png`, `summary-s2-mobile.png`,
+  `summary-s3-desktop.png`, `summary-s3-mobile.png`).
+- ⚠ Re-running `runs\_build_s3_page.py` regenerates the S3 page from the S2 template and drops the
+  summaries — run `python -X utf8 runs\_apply_episode_summaries.py` again after it (same if the
+  S2/S3 page HTML is rebuilt some other way). The script also updates the hub descriptions.
+
+---
+
+## 28. The first gojo2 player (`gojo8.rpmvid.com`) is dead — not a cookie problem (2026-12-23)
+
+Each unlocked gojo2 post embeds two players: `https://gojo8.rpmvid.com/#<code>` (first) and
+`https://abyssplayer.com/<code>` (second, direct video). The first one shows
+**"The system is under maintenance. Please try again later."** for every AoT episode.
+
+- `https://gojo8.rpmvid.com/` is a 4.5 KB page whose JS reads `location.hash` as `file1` and calls
+  `GET /api/public/resolve?file1=<code>&host=gojo8.rpmvid.com`. On a non-OK response (or missing
+  `url`) it shows a Play button; clicking that button calls `showMaintenance()` — the handler is
+  literally `play.addEventListener('click', showMaintenance)`.
+- Probed all 59 rpmvid codes (S1 25, S2 12, S3 22): every call returns
+  `404 {"ok":false,"error":"not found"}`. Same with/without `Referer`, `X-Forwarded-Host`,
+  `host=` — so it is a dead code lookup on their side, not a request-shape issue.
+- Cookies are irrelevant: the iframe is on `gojo8.rpmvid.com` (gojo2.xyz cookies are not sent
+  cross-site), and the code is in the URL fragment (never sent to the server) — the JS resolves
+  it via the API. No login/password cookie changes the 404.
+- The abyssplayer iframe (`https://abyssplayer.com/<code>`) still returns 200 with the video
+  title. Use the page's **Direct play** column; the gojo2 destination link is fine (the post
+  loads), only its first embedded player is broken.
+
+---
+
+## 29. Why the abyssplayer embed feels slow (2026-12-23)
+
+The user asked why abyssplayer lags on a 20 Mbps line (VPN? embed?). Measured from this machine:
+
+- Line: speed.cloudflare.com 25 MB download = 19.2 Mbps (the plan's full 20). Wi-Fi link 130 Mbps.
+  Cloudflare WARP is installed but `warp-cli status` = Disconnected; ProxyEnable = 0. So no VPN
+  was active during the test.
+- Video host: `https://<rand>.sssrr.org/sora/110250210/<b64>` answers **302** to a random
+  `https://<words>.trycloudflare.com/...` quick-tunnel host (a different random host on every
+  request). TTFB 0.95-1.66 s. 2 MB range samples: 6.7-9.4 Mbps; a 10 MB range: 15 Mbps avg
+  (20 Mbps after the first byte). File: 110,250,210 B / 1724.27 s / 640x360 -> 0.51 Mbps avg.
+- Player behaviour (CloakBrowser, iframe on localhost, 60 s play): 0 stalls, 0 dropped frames,
+  buffer 0 -> 130 s. Buffer grows in ~32.8 s jumps (19 -> 64.7 -> 97.5 -> 130.3) and it fetches
+  huge range requests (206 bytes 0-110250209, then 851968-110250209).
+- Top-level `https://abyssplayer.com/<code>` bounces to `https://abyss.to` (the page's JS checks
+  `top.location == self.location` and redirects unless the host is abyss.to/localhost). So the
+  "Direct play" link only works **embedded** in an iframe; playing on the gojo2 post page works
+  because there it is an iframe. Opening it in a new tab does not play.
+- Conclusion: not the 20 Mbps line, not VPN, not gojo2's page (6 scripts, 2 iframes). It is the
+  free host: random trycloudflare quick tunnels + the player's chunked buffer. Workarounds:
+  wait 30-60 s after pressing play to build buffer, reload to get another random host, keep WARP
+  off. Source is only 360p.
+- Probes: `runs\_probe_abyss_network.py`, `runs\_probe_abyss_play.py`,
+  `runs\_probe_abyss_play60.py`, screenshot `runs\_probe_net_2x1.png`.
+
+---
+
+## 30. Inline player on the AoT S2/S3 pages (2026-12-23)
+
+The user asked for an inline player after seeing that the abyssplayer "Direct play" links bounce to
+abyss.to. Both pages now have a **Watch here** column with a `▶ Play here` button that opens a
+`<dialog id="player">` modal holding `<iframe id="player-frame">` pointed at the episode's
+`https://abyssplayer.com/<code>` URL.
+
+- `runs\_apply_inline_player.py` is the idempotent applier (S2 + S3 + hub card descriptions). It
+  rewrites each row's play cell to
+  `<td class="u watch" data-label="Watch here"><a class="u play" href="…" aria-label="Play episode N: NAME">▶ Play here</a></td>`
+  (href unchanged, so "Copy direct links" still copies the 12 / 22 abyssplayer URLs), adds the
+  dialog CSS/markup/JS, and changes the lede to "Press Play here to watch inside this page…".
+- JS: click on `a.u.play` -> `openPlayer(a)` (title "Episode 01 — Beast Titan", `iframe.src = a.href`,
+  `showModal()`); the `close` event clears `iframe.src` to `about:blank`; Close button, Escape and a
+  backdrop click all close it. `a.u.gojo` links keep the old window.open/copy behaviour.
+- CSS: `dialog.player { width: min(1100px, 94vw); max-height: 94vh; }`,
+  `.player-frame { aspect-ratio: 16 / 9; }`, `td.u.watch { min-width: 8rem; }`, `.play` is a small
+  button. On phones the dialog is 394.8 px wide at 420 px viewport and the page has no h-scroll.
+- Commit `3de0cd2` "Add inline abyssplayer player to the S2 and S3 pages" on EatMyLunch/pages.
+  Live (23:51 UTC+7): S2 18587 B, S3 25922 B, hub 3597 B. `runs\_check_inline_live.py`: S2 12 /
+  S3 22 play links; click opens the dialog with the right iframe; video loads (S2 1724.27 s
+  640x360, S3 1572.95 s 854x480); `video.muted = true; video.play()` starts; buffer grows after
+  4 s; close button/backdrop/Escape work; mobile no h-scroll; js errors [].
+- Local check `runs\_check_inline_local.py`; screenshots `runs\inline-s2-open.png`,
+  `runs\inline-s2-mobile.png`, `runs\inline-s3-open.png`, `runs\inline-s3-mobile.png`,
+  `runs\inline-s2-live-open.png`, `runs\inline-s2-live-mobile.png`, plus the page shots
+  `runs\inline-s2-page-desktop.png`, `runs\inline-s2-page-mobile.png`.
+- Gotcha: never put the raw abyssplayer URL in a normal link / top-level tab — it redirects to
+  abyss.to (see §29). It only plays embedded. Hub card descriptions now say "an inline player"
+  instead of "direct-play links"; re-running `_apply_episode_summaries.py` resets that wording, so
+  run `_apply_inline_player.py` again after it (it is idempotent).
+
+---
+
+## 31. Attack on Titan S4 — first 10 episodes (2026-12-24)
+
+User: "now do season 4 pls..." then "only first 10 episodeds for season 4". The series page lists
+28 S4 rows; only 4×1–4×10 were done and published.
+
+- Links saved in `runs\natalie-gold-aot-s4-links.txt`. `fast-chain.py -f ... -Jobs 6` → 10/10 in
+  29.90 s; unlock 10/10, two iframes each. All destination slugs are `nt-attack-on-titan-4xN` →
+  `https://gojo2.xyz/<id>/nt-attack-on-titan-4xN/?v=%`; post titles "NT Attack on Titan 4×N – gojo2.xyz".
+- `tools\make-log.py`: `SERIES_ALIAS = {"ng-aot": "nt-aot", "nt-attack-on-titan": "nt-aot"}` — the
+  `nt-attack-on-titan` slugs need this alias to fold into the existing `nt-aot` series. Rebuilt log:
+  122 links, S4 = 10 (S1 25, S2 12, S3 22).
+- Wikipedia titles: 1 The Other Side of the Sea, 2 Midnight Train, 3 The Door of Hope, 4 From One
+  Hand to Another, 5 Declaration of War, 6 The War Hammer Titan, 7 Assault, 8 Assassin's Bullet,
+  9 Brave Volunteers, 10 A Sound Argument. `runs\_write_s4_episode_order.py` →
+  `runs\natalie-gold-aot-s4\episode-order.md` (notes "Only the first ten episodes…").
+- Summaries: S4 wikitext → `runs\_wiki_s4.txt`, cleaned `runs\_wiki_s4_clean.json`;
+  `runs\_s4_short_summaries.py` appended `"4"` to `runs\_episode_summaries_short.json` (10 summaries,
+  23–38 words, 2 sentences each).
+- Page: `runs\_build_s4_page.py` clones the final S3 page (summaries + inline player) →
+  `runs\eatmylunch-pages\aot-s4-reaction-links\index.html`. `runs\_add_s4_hub.py` adds the hub card
+  (first) and README row. Commit `9de85e3` → live at
+  `https://eatmylunch.github.io/pages/aot-s4-reaction-links/` (200, 17501 B, 24 Dec 20:18 UTC+7).
+- `runs\_check_s4_live.py` passed: 10 episode rows / 10 summaries / 10 play / 10 gojo; dialog
+  "Episode 01 — The Other Side of the Sea" loads abyssplayer `WgRiPU59r`, video 1535.2 s 854×480,
+  plays; close clears iframe; 420 px viewport has no h-scroll, dialog 394.8 px; Escape closes;
+  js errors []; hub shows S4, S3, S2; S2/S3 regression 200. Screenshot `runs\inline-s4-live-open.png`.
+- Ids (ep: gojo id / linksflys code / abyss code): 1 `632306`/`Rj9i`/`WgRiPU59r`;
+  2 `939590`/`hl3V8tFJ`/`O3ZzxXV9F`; 3 `938769`/`055N`/`TzRU3yK2Z`; 4 `574507`/`h2Mc`/`st1Sz_aBy`;
+  5 `227612`/`Xaq2o9`/`CJbekuoq7`; 6 `575783`/`pdlhx4Jm`/`MgOavtKjU`; 7 `683754`/`SX0YW5k`/`5ZR40yCaM`;
+  8 `494005`/`e9iE`/`U_NanGxQz`; 9 `481194`/`UdeIO0`/`XsHy7mWk8`; 10 `860597`/`EepW`/`mqYm0ZAS_`.
