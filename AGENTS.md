@@ -8,6 +8,10 @@ resolving a link. It has both farms, every quirk, the output contract and the ru
 Turn a reaction-video shortlink into the real, playable URL, then log it. When the user says
 something like `extract <url>` or `extract all episodes from <series page>`, just do it.
 
+If a gojo2 series page only exposes some episodes, don't assume the rest are missing: try the
+WordPress exact-slug lookup in `tools\wp-slug.py` and the reusable recipe in `docs/PLAYBOOK.md`
+§34. The same pattern is worth checking on other reactors' series pages too.
+
 ## Commands
 
 | task | command |

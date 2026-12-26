@@ -27,6 +27,10 @@ Last verified: **2026-12-13**, CloakBrowser 0.6.5 (Chromium 146), Windows.
 > failure; exit code 1 from the shell wrapper is only the CloakBrowser "Update available" banner on
 > stderr. Everything else in this file is explanation, not steps.
 
+> **Series page only exposes some episodes?** Don't assume the rest are missing. Try the gojo2
+> WordPress exact-`slug` lookup with `tools\wp-slug.py` — the generic recipe in **§34** is worth
+> checking for other reactors' series pages too, not just the Carlie & Ange example there.
+
 ## Quick start
 
 **linksflys — no browser, ~11 s single link, ~11 s for a whole batch**
@@ -1347,6 +1351,13 @@ The series page `https://gojo2.com/carlie-ange-erased/` lists linksflys codes on
 1–4; the 5–12 rows just point at Discord/Telegram. A Telegram channel search
 (`https://t.me/s/dmex2?q=Carlie%20Ange%20Erased`) surfaced rinku codes for 5–12, but those gates
 never passed Cloudflare in this session. The reliable route was the gojo2 WordPress REST API.
+
+- **This is a reusable gojo2 pattern, not a Carlie & Ange trick.** Any time a series page exposes
+  only some episode links (or points at Discord/Telegram), inspect a visible post URL to learn the
+  shared slug shape, then query the missing episode numbers by exact `slug` before assuming they
+  are unavailable. Usually it is `<series>-episode-<n>`, but derive the prefix from that series'
+  real posts rather than assuming it. An empty `?search=` proves nothing. The API gives metadata,
+  not unlocked content — you still need the series password.
 
 - **New: exact-slug lookup skips the safelink gate.** `GET
   https://gojo2.xyz/wp-json/wp/v2/posts?slug=<slug>&_fields=id,slug,link,title` with a plain
