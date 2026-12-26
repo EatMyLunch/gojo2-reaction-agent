@@ -1359,6 +1359,14 @@ never passed Cloudflare in this session. The reliable route was the gojo2 WordPr
   real posts rather than assuming it. An empty `?search=` proves nothing. The API gives metadata,
   not unlocked content — you still need the series password.
 
+- **Slug-shape cross-check — Natalie Gold AOT (69/69 on 2026-12-27).** A single naive
+  `nt-aot-{season}x{n}` guess only finds 55/69: S2 2×6–2×7 are `ng-aot-2x6` / `ng-aot-2x7`;
+  S3 3×13–3×14 are `nt-aot-ep-50` / `nt-aot-ep-51`; all ten S4 posts are
+  `nt-attack-on-titan-4x{n}` (and `nt-aot-4x{n}` returns nothing). With the S4 prefix fixed,
+  65/69; adding the four exceptions gives 69/69. The numeric path segment is a separate permalink
+  prefix (e.g. post 968789 → `/951608/nt-aot-1x1/`), not the WP post ID and not guessable — use
+  the `link` returned by the API.
+
 - **New: exact-slug lookup skips the safelink gate.** `GET
   https://gojo2.xyz/wp-json/wp/v2/posts?slug=<slug>&_fields=id,slug,link,title` with a plain
   `User-Agent: Mozilla/5.0` returns the post id + permalink even while the page is
